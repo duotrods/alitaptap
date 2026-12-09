@@ -14,7 +14,7 @@ if (!url || !key) {
 try {
   const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
   const menu = await loadMenu(
-    client, process.argv[2] ?? 'kape-ni-juan', process.argv[3] ?? 'T01', AbortSignal.timeout(15000),
+    client, process.argv[2] ?? 'alitaptap', process.argv[3] ?? 'T01', AbortSignal.timeout(15000),
   )
   console.log(`Connected: ${menu.store.name} — ${menu.table.label}.`)
   console.log(`${menu.categories.length} categories and ${menu.items.length} available menu items.`)

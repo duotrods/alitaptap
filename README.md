@@ -12,7 +12,7 @@ npm run dev
 Demo routes:
 
 - `/` — product landing page
-- `/order/kape-ni-juan?table=T01` — customer menu and cart
+- `/order/alitaptap?table=T01` — customer menu and cart
 - `/login` — staff sign-in
 - `/dashboard/orders` — interactive staff order board
 
@@ -25,7 +25,7 @@ Demo staff credentials:
 
 The customer menu reads Supabase stores, table labels, categories, prices, and availability.
 Merchants sign up at `/signup`, set up their store through a guided wizard, and manage it from
-`/dashboard`. The cart is still a preview: online order submission is not implemented yet.
+`/dashboard`. Guests place orders from the cart (pay at the counter); staff see them live on the dashboard.
 
 1. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` beside
    `package.json`. See `.env.example` for the names. Use a publishable key, never a secret
@@ -35,27 +35,34 @@ Merchants sign up at `/signup`, set up their store through a guided wizard, and 
    and click **Run**. Run this migration once. It creates four tables and their read policies
    in one transaction; it is not an upgrade for a project that already has these tables.
 3. Open another query, paste [`supabase/seed.sql`](supabase/seed.sql), and click **Run**.
-   This creates Kape ni Juan, three categories, eight items, and tables T01–T03. Rerunning
+   This creates AliTapTap, four categories, 19 items, and tables T01–T03. Rerunning
    the seed does not overwrite existing prices or availability.
 4. Open another query, paste [`supabase/migrations/202609100001_store_accounts.sql`](supabase/migrations/202609100001_store_accounts.sql),
    and click **Run**. This adds merchant accounts: the `store_staff` table, the `create_store`
    function signup uses, and owner-scoped write policies for menu items, categories, and tables.
+   Then run [`supabase/migrations/202609120001_orders.sql`](supabase/migrations/202609120001_orders.sql) (after the invite-codes one below) to enable customer orders.
+   Then run [`supabase/migrations/202609130001_payments.sql`](supabase/migrations/202609130001_payments.sql) for QR payments: owners upload a QR in the dashboard and staff confirm each payment.
+   Then run [`supabase/migrations/202609110001_invite_codes.sql`](supabase/migrations/202609110001_invite_codes.sql).
+   This makes store creation invite-only: new businesses need a single-use code from `/admin`.
+   Make yourself the first admin (after signing up once):
+   `insert into public.platform_admins (user_id) select id from auth.users where email = 'you@example.com';`
+   Then sign in and open `/admin` to generate codes. Rotate nothing in the app; codes live in the database.
 5. In **Authentication → Sign In / Providers**, turn **off** "Confirm email" for this project.
    Signup is built to grant an active session immediately — leaving confirmation on will leave
    new accounts unable to log in until they confirm, silently breaking the signup flow.
 6. Add `SUPABASE_SERVICE_ROLE_KEY` to `.env.local` (see `.env.example`), then run
-   `npm run seed:demo-account` once. This converts the existing Kape ni Juan demo store into a
+   `npm run seed:demo-account` once. This converts the existing AliTapTap demo store into a
    real account using the same credentials documented below.
-7. Run `npm run check:supabase`. Expected: `Connected: Kape ni Juan — Table 01.` and
-   `3 categories and 8 available menu items.` This command only reads public menu data.
-8. Restart `npm run dev`, then open `/order/kape-ni-juan?table=T02`. Both the page and
+7. Run `npm run check:supabase`. Expected: `Connected: AliTapTap — Table 01.` and
+   `4 categories and 19 available menu items.` This command only reads public menu data.
+8. Restart `npm run dev`, then open `/order/alitaptap?table=T02`. Both the page and
    cart should say **Table 02**. Change a menu item's price in Supabase **Table Editor**
    and refresh to verify that the app uses the saved value.
 
 Demo routes:
 
 - `/` — product landing page
-- `/order/kape-ni-juan?table=T01` — customer menu and cart
+- `/order/alitaptap?table=T01` — customer menu and cart
 - `/signup` — merchant self-serve signup
 - `/login` — merchant/staff sign-in
 - `/onboarding` — guided store setup (store basics, menu items, tables)

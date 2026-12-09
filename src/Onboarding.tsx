@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Check, Plus, X } from 'lucide-react'
+import { ArrowRight, Check, LogOut, Plus, X } from 'lucide-react'
 import { getSupabase } from './lib/supabase'
 import { go } from './lib/navigate'
 import { slugify } from './lib/slug'
 import { getStoreSetupCounts, type OwnedStore } from './lib/store'
-import { useSession } from './lib/session'
+import { signOut, useSession } from './lib/session'
 
 type DraftItem = { id: string; name: string; price: number; category: string }
 type DraftTable = { code: string; label: string }
@@ -30,6 +30,7 @@ function StepIndicator({ step }: { step: 1 | 2 | 3 }) {
 function StoreStep({ onCreated }: { onCreated: (store: OwnedStore) => void }) {
   const [name, setName] = useState('')
   const [slug, setSlug] = useState('')
+  const [inviteCode, setInviteCode] = useState(() => sessionStorage.getItem('inviteCode') ?? '')
   const [slugTouched, setSlugTouched] = useState(false)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -38,12 +39,13 @@ function StoreStep({ onCreated }: { onCreated: (store: OwnedStore) => void }) {
     event.preventDefault()
     setSubmitting(true)
     setError('')
-    const { data, error: rpcError } = await getSupabase().rpc('create_store', { store_name: name, store_slug: slug })
+    const { data, error: rpcError } = await getSupabase().rpc('create_store', { store_name: name, store_slug: slug, invite_code: inviteCode })
     setSubmitting(false)
     if (rpcError) {
       setError(rpcError.code === '23505' ? 'That link is taken — try another.' : rpcError.message)
       return
     }
+    sessionStorage.removeItem('inviteCode')
     onCreated(data as OwnedStore)
   }
 
@@ -53,6 +55,7 @@ function StoreStep({ onCreated }: { onCreated: (store: OwnedStore) => void }) {
     <form className="login-form" onSubmit={submit}>
       <label>Store name<div className="field"><input value={name} onChange={e => { setName(e.target.value); if (!slugTouched) setSlug(slugify(e.target.value)) }} required /></div></label>
       <label>Your menu link<div className="field"><span>/order/</span><input value={slug} onChange={e => { setSlug(slugify(e.target.value)); setSlugTouched(true) }} required /></div></label>
+      <label>Invitation code<div className="field"><input value={inviteCode} onChange={e => setInviteCode(e.target.value.toUpperCase())} placeholder="XXXX-XXXX-XXXX" required /></div></label>
       {error && <p className="login-error">{error}</p>}
       <div className="wizard-actions"><span /><button className="wizard-continue" type="submit" disabled={submitting}>{submitting ? 'Creating…' : <>Continue <ArrowRight size={16} /></>}</button></div>
     </form>
@@ -182,6 +185,7 @@ export default function Onboarding() {
   if (step === null) return <main className="onboarding" />
 
   return <main className="onboarding"><div className="onboarding-shell">
+    <button className="signout-link" onClick={signOut}><LogOut size={14} /> Sign out</button>
     <StepIndicator step={step} />
     {step === 1 && <StoreStep onCreated={value => { setStore(value); setStep(2) }} />}
     {step === 2 && store && <MenuStep store={store} onDone={() => setStep(3)} />}

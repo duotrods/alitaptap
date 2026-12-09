@@ -39,6 +39,13 @@ export function useSession(): Session {
 export function useRedirectIfSignedIn(session: Session) {
   useEffect(() => {
     if (session.status !== 'signed-in') return
-    go(session.store ? '/dashboard/orders' : '/onboarding')
+    if (session.store) { go('/dashboard/orders'); return }
+    // Admins without a store land on /admin; everyone else starts onboarding.
+    getSupabase().rpc('is_platform_admin').then(({ data }) => go(data === true ? '/admin' : '/onboarding'))
   }, [session])
+}
+
+export async function signOut() {
+  await getSupabase().auth.signOut()
+  go('/login')
 }

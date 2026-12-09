@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-export type Store = { id: string; slug: string; name: string; description: string }
+export type Store = { id: string; slug: string; name: string; description: string; payment_qr: string | null }
 export type StoreTable = { id: string; code: string; label: string }
 export type Category = { id: string; name: string }
 export type MenuItem = {
@@ -12,6 +12,7 @@ export type MenuItem = {
   color: string
   emoji: string
   popular: boolean
+  image_path: string | null
 }
 export type StoreMenu = {
   store: Store
@@ -41,7 +42,7 @@ export async function loadMenu(
   }
 
   const storeResult = await client.from('stores')
-    .select('id,slug,name,description').eq('slug', slug).eq('active', true)
+    .select('id,slug,name,description,payment_qr').eq('slug', slug).eq('active', true)
     .abortSignal(signal).maybeSingle()
   if (storeResult.error) throw storeResult.error
   if (!storeResult.data) throw new MenuError('store', 'This menu is not available. Please check the link or ask a staff member.')
@@ -56,7 +57,7 @@ export async function loadMenu(
   const [categories, items] = await Promise.all([
     client.from('categories').select('id,name').eq('store_id', store.id)
       .order('sort_order').order('id').abortSignal(signal),
-    client.from('menu_items').select('id,category_id,name,description,price,color,emoji,popular')
+    client.from('menu_items').select('id,category_id,name,description,price,color,emoji,popular,image_path')
       .eq('store_id', store.id).eq('available', true)
       .order('sort_order').order('id').abortSignal(signal),
   ])
@@ -70,3 +71,6 @@ export async function loadMenu(
     items: (items.data ?? []).map(item => ({ ...item, price: Number(item.price) })),
   }
 }
+
+export const menuImageUrl = (path: string) =>
+  `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/menu-images/${path}`

@@ -10,14 +10,21 @@ import logoAnimated from './assets/animated logo.svg'
 import './landing.css'
 
 type LandingProps = { onNavigate: (path: string) => void }
-const demoPath = '/order/kape-ni-juan?table=T01'
+const demoPath = '/order/alitaptap?table=T01'
 
 const questions = [
   { question: 'What exactly is AliTapTap?', answer: 'AliTapTap is an NFC-powered ordering experience for cafés, restaurants, and local food businesses. A small card on the table opens your digital menu on a guest’s phone, so they can browse and place an order from their seat.' },
   { question: 'Do my customers need to download an app?', answer: 'No downloads and no customer accounts. Guests unlock an NFC-enabled phone, hold it close to the card, and open the menu link in their browser. They’ll need an internet connection to browse and order.' },
   { question: 'What if a phone doesn’t support NFC?', answer: 'A QR code on the table card provides another way to open the same menu. Guests can scan it with their phone’s camera and follow the link.' },
-  { question: 'Can I try it before getting started?', answer: 'Absolutely. Open the interactive menu demo to browse Kape ni Juan’s sample menu and build an order. You can also explore the staff workspace with the demo sign-in details provided on the login page.' },
+  { question: 'Can I try it before getting started?', answer: 'Absolutely. Open the interactive menu demo to browse AliTapTap’s sample menu and build an order. You can also explore the staff workspace with the demo sign-in details provided on the login page.' },
   { question: 'Does AliTapTap handle payments?', answer: 'For now, payments stay with your business. Guests order through AliTapTap and pay at your counter using your usual payment methods.' },
+]
+
+// Placeholder prices — confirm real pricing before launch.
+const plans = [
+  { name: 'Starter', price: '₱499', blurb: 'For a single café getting started.', features: ['1 store', 'Up to 5 tables', 'Digital menu & ordering', 'Staff order board'] },
+  { name: 'Growth', price: '₱999', blurb: 'For busy shops with a full floor.', features: ['1 store', 'Up to 20 tables', 'Everything in Starter', 'Dedicated dashboard', 'Priority support'], featured: true },
+  { name: 'Multi-branch', price: '₱2,499', blurb: 'For groups running several branches.', features: ['Up to 5 stores', 'Unlimited tables', 'Everything in Growth', 'Onboarding help'] },
 ]
 
 function Brand({ light = false }: { light?: boolean }) {
@@ -40,10 +47,10 @@ function ProductPreview({ onNavigate }: LandingProps) {
     <div className="lp-phone">
       <div className="lp-phone-screen">
         <div className="lp-phone-status" aria-hidden="true"><b>9:41</b><span className="lp-phone-island" /><span><Wifi size={12} /><i /></span></div>
-        <div className="lp-phone-address"><span /> kapenijuan.menu <span>•••</span></div>
+        <div className="lp-phone-address"><span /> alitaptap.menu <span>•••</span></div>
         <div className="lp-phone-cover"><img src="/images/coffee.jpg" alt="Fresh coffee ready to enjoy" width="600" height="400" /><span>GOOD DAYS START HERE.</span><span className="lp-kj-logo">kj<span>coffee & company</span></span></div>
         <div className="lp-phone-content">
-          <div className="lp-phone-store"><h3>Kape ni Juan<span>Local coffee. Familiar comfort.</span></h3><span>Table 01</span></div>
+          <div className="lp-phone-store"><h3>AliTapTap<span>Local coffee. Familiar comfort.</span></h3><span>Table 01</span></div>
           <div className="lp-phone-categories"><b>Our favorites</b><span>Coffee</span><span>Bakes</span></div>
           <div className="lp-phone-item"><div className="lp-coffee-thumb"><img src="/images/coffee.jpg" alt="" width="72" height="76" /></div><div><span className="lp-popular">HOUSE FAVORITE</span><h4>Spanish Latte</h4><span>Sweet, smooth, just right.</span><b>₱145</b></div><button onClick={() => setQuantity(value => value + 1)} aria-label="Add Spanish Latte to preview"><Plus size={13} /></button></div>
           <div className="lp-phone-item lp-phone-item-second"><div className="lp-bake-thumb"><Coffee size={27} strokeWidth={1.3} /></div><div><h4>Sea Salt Latte</h4><span>A little sweet. A little salty.</span><b>₱155</b></div><button onClick={() => setQuantity(value => value + 1)} aria-label="Add Sea Salt Latte to preview"><Plus size={13} /></button></div>
@@ -82,10 +89,10 @@ function WorkspacePreview({ onNavigate }: LandingProps) {
   return <div className="lp-workspace">
     <div className="lp-workspace-bar"><span className="lp-window-dots"><i /><i /><i /></span><span>YOUR STAFF WORKSPACE</span><span className="lp-preview-label">DEMO</span></div>
     <div className="lp-workspace-body">
-      <div className="lp-workspace-heading"><div><p>KAPE NI JUAN</p><h3>A good day, in the making.</h3></div><span className="lp-workspace-avatar">J</span></div>
+      <div className="lp-workspace-heading"><div><p>ALITAPTAP</p><h3>A good day, in the making.</h3></div><span className="lp-workspace-avatar">J</span></div>
       <div className="lp-workspace-subheading"><b>Order board</b><span><span /> Preview</span></div>
       <div className="lp-order-tabs" role="tablist" aria-label="Preview order status">{statuses.map((item, index) => <button key={item} ref={node => { tabRefs.current[index] = node }} id={`order-tab-${item}`} role="tab" aria-selected={status === item} aria-controls="order-preview-panel" tabIndex={status === item ? 0 : -1} className={status === item ? 'active' : ''} onClick={() => setStatus(item)} onKeyDown={event => {
-        let next = index
+        let next: number
         if (event.key === 'ArrowRight') next = (index + 1) % statuses.length
         else if (event.key === 'ArrowLeft') next = (index + statuses.length - 1) % statuses.length
         else if (event.key === 'Home') next = 0
@@ -119,11 +126,11 @@ export default function Landing({ onNavigate }: LandingProps) {
     <header className="lp-header">
       <nav className="lp-shell lp-nav" aria-label="Main navigation">
         <Brand />
-        <div className="lp-desktop-links"><a href="#how">How it works</a><a href="#business">Why AliTapTap</a><a href="#faq">FAQs</a></div>
+        <div className="lp-desktop-links"><a href="#how">How it works</a><a href="#business">Why AliTapTap</a><a href="#pricing">Pricing</a><a href="#faq">FAQs</a></div>
         <div className="lp-nav-actions"><button className="lp-signin" onClick={() => onNavigate('/login')}>Staff login <ArrowUpRight size={14} /></button><button className="lp-button lp-button-small" onClick={() => onNavigate(demoPath)}>Try it live <ArrowUpRight size={16} /></button></div>
         <button ref={menuButton} className="lp-menu-toggle" onClick={() => setMenuOpen(value => !value)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="mobile-navigation">{menuOpen ? <X /> : <Menu />}</button>
       </nav>
-      {menuOpen && <nav className="lp-mobile-nav" id="mobile-navigation" aria-label="Mobile navigation"><a href="#how" onClick={() => setMenuOpen(false)}>How it works <ArrowDownRight size={18} /></a><a href="#business" onClick={() => setMenuOpen(false)}>Why AliTapTap <ArrowDownRight size={18} /></a><a href="#faq" onClick={() => setMenuOpen(false)}>FAQs <ArrowDownRight size={18} /></a><button onClick={() => onNavigate('/login')}>Staff login <ArrowUpRight size={18} /></button></nav>}
+      {menuOpen && <nav className="lp-mobile-nav" id="mobile-navigation" aria-label="Mobile navigation"><a href="#how" onClick={() => setMenuOpen(false)}>How it works <ArrowDownRight size={18} /></a><a href="#business" onClick={() => setMenuOpen(false)}>Why AliTapTap <ArrowDownRight size={18} /></a><a href="#pricing" onClick={() => setMenuOpen(false)}>Pricing <ArrowDownRight size={18} /></a><a href="#faq" onClick={() => setMenuOpen(false)}>FAQs <ArrowDownRight size={18} /></a><button onClick={() => onNavigate('/login')}>Staff login <ArrowUpRight size={18} /></button></nav>}
     </header>
 
     <main id="main-content">
@@ -156,6 +163,18 @@ export default function Landing({ onNavigate }: LandingProps) {
 
       <section className="lp-local lp-shell lp-section" aria-labelledby="local-title"><div className="lp-local-image"><img src="/images/cafe.jpg" alt="A welcoming café with warm lighting and places to gather" width="1200" height="800" loading="lazy" /><span className="lp-local-tag"><img src={logoColor} width="30" height="33" alt="" />A little connection goes a long way.</span></div><div className="lp-local-copy"><p className="lp-kicker"><span /> ROOTED IN THE EVERYDAY</p><h2 id="local-title">For the places<br />that bring us<br /><span>together.</span></h2><p>The neighborhood café. Your go-to lunch spot. The little food stall with a big following.</p><p>AliTapTap is made for local businesses and the people who make them special. Thoughtful technology, with a human touch.</p><div className="lp-local-signoff"><Leaf size={18} /><span>Built with care in the Philippines.</span></div></div></section>
 
+      <section className="lp-pricing lp-shell lp-section" id="pricing" aria-labelledby="pricing-title">
+        <p className="lp-kicker"><span /> SIMPLE PRICING</p>
+        <h2 id="pricing-title">Pick a plan.<br />Grow at your pace.</h2>
+        <div className="lp-plans">{plans.map(plan => <article key={plan.name} className={`lp-plan ${plan.featured ? 'is-featured' : ''}`}>
+          {plan.featured && <span className="lp-plan-tag">Most popular</span>}
+          <h3>{plan.name}</h3><p>{plan.blurb}</p>
+          <div className="lp-plan-price"><b>{plan.price}</b><span>/ month</span></div>
+          <ul>{plan.features.map(feature => <li key={feature}><Check size={14} /> {feature}</li>)}</ul>
+          <button className="lp-button" onClick={() => onNavigate('/signup')}>Get started <ArrowUpRight size={17} /></button>
+        </article>)}</div>
+      </section>
+
       <section className="lp-faq lp-shell lp-section" id="faq" aria-labelledby="faq-title"><div><p className="lp-kicker"><span /> A LITTLE MORE CLARITY</p><h2 id="faq-title">Good questions.<br />Simple answers.</h2><p>Getting to know your next little upgrade.</p><img className="lp-faq-firefly" src={logoAnimated} width="80" height="88" alt="" /></div><div className="lp-questions">{questions.map((item, index) => <details key={item.question} className="lp-question"><summary><span className="lp-question-number">0{index + 1}</span><span>{item.question}</span><Plus size={18} className="lp-faq-plus" /><Minus size={18} className="lp-faq-minus" /></summary><p>{item.answer}</p></details>)}</div></section>
 
       <section className="lp-final-cta lp-shell" aria-labelledby="cta-title"><div className="lp-cta-art" aria-hidden="true"><img src={logoColor} alt="" /></div><div><p className="lp-kicker">YOUR NEXT CHAPTER STARTS HERE</p><h2 id="cta-title">Good things are<br />just a tap away.</h2><p>Take a little look. See what a little tap can do.</p><button className="lp-button" onClick={() => onNavigate(demoPath)}>Give AliTapTap a try <ArrowUpRight size={19} /></button></div><span className="lp-cta-note">No download. No sign-up. Just explore.</span><ArrowUpRight className="lp-cta-arrow" size={160} strokeWidth={.7} aria-hidden="true" /></section>
@@ -164,7 +183,7 @@ export default function Landing({ onNavigate }: LandingProps) {
     <footer className="lp-footer">
       <div className="lp-shell">
         <div className="lp-footer-top"><div><Brand /><p>A little tap. A brighter connection.</p></div>
-        <nav aria-label="Footer navigation"><a href="#how">How it works</a><a href="#business">For businesses</a><a href="#faq">FAQs</a><button onClick={() => onNavigate('/login')}>Staff login <ArrowUpRight size={14} /></button></nav>
+        <nav aria-label="Footer navigation"><a href="#how">How it works</a><a href="#business">For businesses</a><a href="#pricing">Pricing</a><a href="#faq">FAQs</a><button onClick={() => onNavigate('/login')}>Staff login <ArrowUpRight size={14} /></button></nav>
       </div>
       <div className="lp-footer-bottom">
         <p>© {new Date().getFullYear()} AliTapTap. All rights reserved.</p>

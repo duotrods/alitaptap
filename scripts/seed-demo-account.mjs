@@ -15,9 +15,9 @@ const PASSWORD = 'tapcard123'
 
 const admin = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } })
 
-const { data: store, error: storeError } = await admin.from('stores').select('id').eq('slug', 'kape-ni-juan').single()
+const { data: store, error: storeError } = await admin.from('stores').select('id').eq('slug', 'alitaptap').single()
 if (storeError) {
-  console.error('Could not find the kape-ni-juan store. Run the migration and supabase/seed.sql first.')
+  console.error('Could not find the alitaptap store. Run the migration and supabase/seed.sql first.')
   process.exit(1)
 }
 
@@ -47,4 +47,4 @@ if (linkError) {
   process.exit(1)
 }
 
-console.log(`Demo account ready: ${EMAIL} / ${PASSWORD} → owner of Kape ni Juan.`)
+console.log(`Demo account ready: ${EMAIL} / ${PASSWORD} → owner of AliTapTap.`)
